@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Besanjo - منصة الألعاب التفاعلية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #6366f1; --primary-dark: #4f46e5; --secondary: #ec4899;
+            --accent: #f59e0b; --dark: #0f172a; --darker: #020617; --card: #1e293b;
+            --text: #f8fafc; --text-muted: #94a3b8; --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+        }
+        body { font-family: 'Tajawal', sans-serif; background: var(--darker); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+        .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 50%, #1a1a2e 100%); }
+        .bg-animation::before { content: ''; position: absolute; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at 20% 50%, rgba(99,102,241,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(236,72,153,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(245,158,11,0.1) 0%, transparent 50%);
+            animation: bgPulse 8s ease-in-out infinite; }
+        @keyframes bgPulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .particle { position: absolute; width: 4px; height: 4px; background: var(--primary); border-radius: 50%; opacity: 0.3; animation: float 15s infinite; }
+        @keyframes float { 0%,100% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.3; } 90% { opacity: 0.3; } 100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; } }
+        nav { position: fixed; top: 0; width: 100%; padding: 1rem 2rem; background: rgba(15,23,42,0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.1); z-index: 1000; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; transition: all 0.3s; position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -5px; right: 0; width: 0; height: 2px; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s; }
+        .nav-links a:hover { color: var(--text); } .nav-links a:hover::after { width: 100%; }
+        .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; position: relative; }
+        .hero-content h1 { font-size: 4.5rem; font-weight: 900; margin-bottom: 1rem; background: linear-gradient(135deg, var(--text), var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradient 3s ease infinite; background-size: 200% 200%; }
+        @keyframes gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .hero-content p { font-size: 1.3rem; color: var(--text-muted); margin-bottom: 2rem; max-width: 600px; }
+        .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+        .btn { padding: 1rem 2.5rem; border: none; border-radius: 50px; font-family: 'Tajawal', sans-serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 10px 30px rgba(99,102,241,0.4); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(99,102,241,0.6); }
+        .btn-secondary { background: transparent; color: var(--text); border: 2px solid rgba(255,255,255,0.2); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.1); border-color: var(--primary); }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #dc2626); color: white; }
+        .btn-success { background: linear-gradient(135deg, var(--success), #059669); color: white; }
+        .games-section { padding: 5rem 2rem; max-width: 1400px; margin: 0 auto; }
+        .section-title { text-align: center; margin-bottom: 3rem; }
+        .section-title h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .section-title p { color: var(--text-muted); font-size: 1.1rem; }
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+        .game-card { background: var(--card); border-radius: 24px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); transition: all 0.4s; position: relative; cursor: pointer; }
+        .game-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent)); transform: scaleX(0); transition: transform 0.4s; }
+        .game-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(0,0,0,0.4); border-color: rgba(99,102,241,0.3); }
+        .game-card:hover::before { transform: scaleX(1); }
+        .game-icon { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 4rem; position: relative; overflow: hidden; }
+        .game-icon::after { content: ''; position: absolute; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%); animation: pulse 4s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { transform: scale(0.8); opacity: 0.5; } 50% { transform: scale(1.2); opacity: 0.8; } }
+        .game-card:nth-child(1) .game-icon { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        .game-card:nth-child(2) .game-icon { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+        .game-card:nth-child(3) .game-icon { background: linear-gradient(135deg, #f59e0b, #f97316); }
+        .game-card:nth-child(4) .game-icon { background: linear-gradient(135deg, #10b981, #06b6d4); }
+        .game-card:nth-child(5) .game-icon { background: linear-gradient(135deg, #8b5cf6, #d946ef); }
+        .game-card:nth-child(6) .game-icon { background: linear-gradient(135deg, #ef4444, #f97316); }
+        .game-info { padding: 1.5rem; }
+        .game-info h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .game-info p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem; }
+        .game-stats { display: flex; gap: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+        .game-stats span { display: flex; align-items: center; gap: 0.3rem; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: var(--card); border-radius: 24px; width: 100%; max-width: 900px; max-height: 95vh; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1); position: relative; margin: auto; }
+        .modal-header { padding: 1.5rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card); z-index: 10; border-radius: 24px 24px 0 0; }
+        .modal-header h2 { font-size: 1.8rem; font-weight: 800; }
+        .close-btn { background: rgba(255,255,255,0.1); border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+        .close-btn:hover { background: rgba(239,68,68,0.3); color: var(--danger); }
+        .modal-body { padding: 2rem; }
+        .letter-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.8rem; max-width: 500px; margin: 2rem auto; }
+        .letter-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 16px; font-size: 1.5rem; font-weight: 800; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; user-select: none; min-height: 60px; }
+        .letter-cell:hover { transform: scale(1.1); box-shadow: 0 10px 30px rgba(99,102,241,0.5); }
+        .letter-cell.selected { background: linear-gradient(135deg, var(--secondary), #f43f5e); border-color: white; transform: scale(1.15); }
+        .letter-cell.found { background: linear-gradient(135deg, var(--success), #059669); animation: foundPulse 0.5s; }
+        @keyframes foundPulse { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        .word-input { display: flex; gap: 1rem; justify-content: center; margin: 2rem 0; flex-wrap: wrap; }
+        .word-input input { padding: 1rem 1.5rem; border: 2px solid rgba(255,255,255,0.2); border-radius: 50px; background: var(--dark); color: var(--text); font-family: 'Tajawal', sans-serif; font-size: 1.2rem; width: 300px; text-align: center; }
+        .word-input input:focus { outline: none; border-color: var(--primary); }
+        .drums-container { display: flex; justify-content: center; gap: 2rem; margin: 3rem 0; flex-wrap: wrap; }
+        .drum { width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(135deg, #8b4513, #d2691e); display: flex; align-items: center; justify-content: center; font-size: 3rem; cursor: pointer; transition: all 0.1s; box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 -10px 20px rgba(0,0,0,0.3); position: relative; border: 4px solid #654321; }
+        .drum::before { content: ''; position: absolute; top: 10%; left: 10%; right: 10%; bottom: 10%; border-radius: 50%; background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent); }
+        .drum:active, .drum.hit { transform: scale(0.95); box-shadow: 0 5px 15px rgba(0,0,0,0.5), inset 0 -5px 10px rgba(0,0,0,0.3); }
+        .drum-label { position: absolute; bottom: -30px; font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+        .rhythm-display { background: var(--dark); border-radius: 16px; padding: 1.5rem; margin: 2rem 0; min-height: 100px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+        .rhythm-beat { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; animation: beatPop 0.3s; }
+        @keyframes beatPop { 0% { transform: scale(0); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        .quiz-progress-bar { width: 100%; height: 8px; background: var(--dark); border-radius: 4px; margin-bottom: 2rem; overflow: hidden; }
+        .quiz-progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 4px; transition: width 0.5s; }
+        .question-card { background: var(--dark); border-radius: 20px; padding: 2rem; margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.1); }
+        .question-card h3 { font-size: 1.3rem; margin-bottom: 1.5rem; line-height: 1.6; }
+        .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .answer-btn { padding: 1.2rem; border: 2px solid rgba(255,255,255,0.1); border-radius: 16px; background: var(--card); color: var(--text); font-family: 'Tajawal', sans-serif; font-size: 1.1rem; cursor: pointer; transition: all 0.3s; text-align: right; }
+        .answer-btn:hover { border-color: var(--primary); background: rgba(99,102,241,0.1); }
+        .answer-btn.correct { background: rgba(16,185,129,0.2); border-color: var(--success); color: var(--success); }
+        .answer-btn.wrong { background: rgba(239,68,68,0.2); border-color: var(--danger); color: var(--danger); }
+        .add-question-form { background: var(--dark); border-radius: 20px; padding: 2rem; margin-top: 2rem; border: 1px solid rgba(255,255,255,0.1); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 1rem; border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; background: var(--card); color: var(--text); font-family: 'Tajawal', sans-serif; font-size: 1rem; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); }
+        .taboo-card { background: linear-gradient(135deg, var(--secondary), #f43f5e); border-radius: 24px; padding: 3rem; max-width: 500px; margin: 2rem auto; position: relative; overflow: hidden; text-align: center; }
+        .taboo-word { font-size: 3rem; font-weight: 900; margin-bottom: 2rem; position: relative; z-index: 1; }
+        .taboo-forbidden { background: rgba(0,0,0,0.3); border-radius: 16px; padding: 1.5rem; margin-top: 1rem; }
+        .taboo-forbidden h4 { margin-bottom: 1rem; font-size: 1.2rem; }
+        .forbidden-words { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+        .forbidden-word { background: rgba(239,68,68,0.3); padding: 0.5rem 1rem; border-radius: 50px; font-weight: 700; border: 2px solid var(--danger); }
+        .taboo-controls { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; }
+        .battle-arena { display: flex; justify-content: space-around; align-items: center; margin: 3rem 0; flex-wrap: wrap; gap: 2rem; }
+        .fighter { text-align: center; transition: all 0.3s; }
+        .fighter-avatar { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 4rem; margin-bottom: 1rem; position: relative; cursor: pointer; transition: all 0.3s; background: linear-gradient(135deg, var(--primary), var(--secondary)); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .fighter-avatar:hover { transform: scale(1.1); }
+        .fighter-avatar.attack { animation: attackMove 0.5s; }
+        @keyframes attackMove { 0% { transform: translateX(0); } 50% { transform: translateX(50px) scale(1.2); } 100% { transform: translateX(0); } }
+        .health-bar { width: 150px; height: 20px; background: var(--dark); border-radius: 10px; overflow: hidden; margin: 0.5rem auto; border: 2px solid rgba(255,255,255,0.1); }
+        .health-fill { height: 100%; background: linear-gradient(90deg, var(--success), #059669); border-radius: 10px; transition: width 0.5s; }
+        .health-fill.low { background: linear-gradient(90deg, var(--danger), #dc2626); }
+        .vs-badge { font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--accent), #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .battle-log { background: var(--dark); border-radius: 16px; padding: 1.5rem; margin-top: 2rem; max-height: 200px; overflow-y: auto; text-align: right; }
+        .log-entry { padding: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.95rem; }
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+        .category-card { background: var(--dark); border-radius: 20px; padding: 2rem; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; text-align: center; }
+        .category-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .category-card .icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+        .category-card h4 { font-size: 1.2rem; }
+        .treasure-box { width: 200px; height: 200px; margin: 2rem auto; background: linear-gradient(135deg, var(--accent), #f97316); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 5rem; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+        .treasure-box:hover { transform: scale(1.05); box-shadow: 0 20px 40px rgba(245,158,11,0.4); }
+        .treasure-box.open { animation: openBox 1s forwards; }
+        @keyframes openBox { 0% { transform: scale(1); } 50% { transform: scale(1.2) rotate(10deg); } 100% { transform: scale(1); background: linear-gradient(135deg, var(--success), #059669); } }
+        .score-board { display: flex; justify-content: center; gap: 3rem; margin: 2rem 0; flex-wrap: wrap; }
+        .score-item { text-align: center; }
+        .score-value { font-size: 3rem; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .score-label { color: var(--text-muted); font-size: 0.9rem; }
+        .timer { font-size: 2rem; font-weight: 800; font-family: monospace; background: var(--dark); padding: 1rem 2rem; border-radius: 16px; display: inline-block; margin: 1rem 0; border: 2px solid var(--primary); }
+        .timer.warning { border-color: var(--warning); color: var(--warning); }
+        .timer.danger { border-color: var(--danger); color: var(--danger); animation: pulse 1s infinite; }
+        footer { background: var(--dark); padding: 3rem 2rem; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 5rem; }
+        .footer-logo { font-size: 2rem; font-weight: 900; margin-bottom: 1rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .footer-links { display: flex; justify-content: center; gap: 2rem; margin: 1.5rem 0; flex-wrap: wrap; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.3s; }
+        .footer-links a:hover { color: var(--primary); }
+        .social-links { display: flex; justify-content: center; gap: 1rem; margin: 1.5rem 0; }
+        .social-links a { width: 45px; height: 45px; border-radius: 50%; background: var(--card); display: flex; align-items: center; justify-content: center; color: var(--text); text-decoration: none; transition: all 0.3s; border: 1px solid rgba(255,255,255,0.1); }
+        .social-links a:hover { background: var(--primary); transform: translateY(-3px); }
+        @media (max-width: 768px) { .hero-content h1 { font-size: 2.5rem; } .games-grid { grid-template-columns: 1fr; } .answers-grid { grid-template-columns: 1fr; } .letter-grid { grid-template-columns: repeat(4, 1fr); } .drums-container { gap: 1rem; } .drum { width: 100px; height: 100px; font-size: 2rem; } .nav-links { display: none; } .modal-content { max-height: 100vh; border-radius: 0; } }
+        ::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-track { background: var(--dark); } ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 5px; } ::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+        .sound-wave { display: flex; align-items: center; justify-content: center; gap: 3px; height: 30px; }
+        .sound-bar { width: 4px; background: linear-gradient(to top, var(--primary), var(--secondary)); border-radius: 2px; animation: soundWave 0.5s ease-in-out infinite alternate; }
+        .sound-bar:nth-child(1) { height: 10px; animation-delay: 0s; } .sound-bar:nth-child(2) { height: 20px; animation-delay: 0.1s; } .sound-bar:nth-child(3) { height: 15px; animation-delay: 0.2s; } .sound-bar:nth-child(4) { height: 25px; animation-delay: 0.3s; } .sound-bar:nth-child(5) { height: 12px; animation-delay: 0.4s; }
+        @keyframes soundWave { from { transform: scaleY(0.5); } to { transform: scaleY(1); } }
+        .confetti { position: fixed; width: 10px; height: 10px; top: -10px; z-index: 3000; animation: confettiFall 3s linear forwards; }
+        @keyframes confettiFall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+        .hidden { display: none !important; } .text-center { text-align: center; } .mb-2 { margin-bottom: 1rem; } .mt-2 { margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="particles" id="particles"></div>
+
+    <nav>
+        <div class="logo"><i class="fas fa-gamepad"></i> Besanjo</div>
+        <ul class="nav-links">
+            <li><a href="#home">الرئيسية</a></li>
+            <li><a href="#games">الألعاب</a></li>
+            <li><a href="#features">المميزات</a></li>
+            <li><a href="#about">عن الموقع</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="sound-wave mb-2">
+                <div class="sound-bar"></div><div class="sound-bar"></div><div class="sound-bar"></div><div class="sound-bar"></div><div class="sound-bar"></div>
+            </div>
+            <h1>Besanjo</h1>
+            <p>منصة الألعاب التفاعلية الأكثر تطوراً في العالم العربي. استمتع بمجموعة متنوعة من الألعاب الثقافية والتعليمية والترفيهية بتصميم عصري وجودة عالية.</p>
+            <div class="cta-buttons">
+                <a href="#games" class="btn btn-primary"><i class="fas fa-play"></i> ابدأ اللعب الآن</a>
+                <a href="#about" class="btn btn-secondary"><i class="fas fa-info-circle"></i> تعرف أكثر</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="games-section" id="games">
+        <div class="section-title">
+            <h2>🎮 اختر لعبتك المفضلة</h2>
+            <p>مجموعة متنوعة من الألعاب التفاعلية المصممة بعناية</p>
+        </div>
+        <div class="games-grid">
+            <div class="game-card" onclick="openGame('wordCell')">
+                <div class="game-icon"><i class="fas fa-th"></i></div>
+                <div class="game-info">
+                    <h3>خلية الحروف</h3>
+                    <p>اختبر مهاراتك في تكوين الكلمات من الحروف المتاحة في الوقت المحدد</p>
+                    <div class="game-stats"><span><i class="fas fa-users"></i> 12,450 لاعب</span><span><i class="fas fa-star"></i> 4.8</span></div>
+                </div>
+            </div>
+            <div class="game-card" onclick="openGame('warDrums')">
+                <div class="game-icon"><i class="fas fa-drum"></i></div>
+                <div class="game-info">
+                    <h3>طبول الحرب</h3>
+                    <p>اتبع الإيقاع واضرب الطبول في الوقت المناسب لتحقيق أعلى النقاط</p>
+                    <div class="game-stats"><span><i class="fas fa-users"></i> 8,920 لاعب</span><span><i class="fas fa-star"></i> 4.9</span></div>
+                </div>
+            </div>
+            <div class="game-card" onclick="openGame('quiz')">
+                <div class="game-icon"><i class="fas fa-brain"></i></div>
+                <div class="game-info">
+                    <h3>بنك المعلومات</h3>
+                    <p>اختبر معلوماتك العامة في مختلف المجالات وأضف أسئلتك الخاصة</p>
+                    <div class="game-stats"><span><i class="fas fa-users"></i> 15,780 لاعب</span><span><i class="fas fa-star"></i> 4.7</span></div>
+                </div>
+            </div>
+            <div class="game-card" onclick="openGame('taboo')">
+                <div class="game-icon"><i class="fas fa-comment-slash"></i></div>
+                <div class="game-info">
+                    <h3>قول بس لا تقول</h3>
+                    <p>وصف الكلمة الممنوعة دون استخدام الكلمات المحظورة</p>
+                    <div class="game-stats"><span><i class="fas fa-users"></i> 9,340 لاعب</span><span><i class="fas fa-star"></i> 4.6</span></div>
+                </div>
+            </div>
+            <div class="game-card" onclick="openGame('fruitWar')">
+                <div class="game-icon"><i class="fas fa-apple-alt"></i></div>
+                <div class="game-info">
+                    <h3>حرب الفواكه</h3>
+                    <p>اختر فاكهتك المقاتلة وشارك في معارك ممتعة ضد الفواكه الأخرى</p>
+                    <div class="game-stats"><span><i class="fas fa-users"></i> 6,890 لاعب</span><span><i class="fas fa-star"></i> 4.5</span></div>
+                </div>
+            </div>
+            <div class="game-card" onclick="openGame('encyclopedia')">
+                <div class="game-icon"><i class="fas fa-book-open"></i></div>
+                <div class="game-info">
+                    <h3>موسوعة كنوز</h3>
+                    <p>اكتشف المعرفة في مختلف المجالات الثقافية والعلمية</p>
+                    <div class="game-stats"><span><i class="fas fa-users"></i> 11,230 لاعب</span><span><i class="fas fa-star"></i> 4.8</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="games-section" id="features">
+        <div class="section-title"><h2>✨ لماذا Besanjo؟</h2><p>مميزات تجعل تجربتك فريدة</p></div>
+        <div class="games-grid">
+            <div class="game-card" style="cursor: default;">
+                <div class="game-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);"><i class="fas fa-bolt"></i></div>
+                <div class="game-info"><h3>سرعة فائقة</h3><p>تصميم خفيف وسريع يعمل بكفاءة على جميع الأجهزة</p></div>
+            </div>
+            <div class="game-card" style="cursor: default;">
+                <div class="game-icon" style="background: linear-gradient(135deg, #ec4899, #f43f5e);"><i class="fas fa-mobile-alt"></i></div>
+                <div class="game-info"><h3>متجاوب بالكامل</h3><p>يعمل بشكل مثالي على الهواتف المحمولة والأجهزة اللوحية</p></div>
+            </div>
+            <div class="game-card" style="cursor: default;">
+                <div class="game-icon" style="background: linear-gradient(135deg, #10b981, #06b6d4);"><i class="fas fa-plus-circle"></i></div>
+                <div class="game-info"><h3>إضافة محتوى</h3><p>أضف أسئلتك وكلماتك الخاصة لتشاركها مع الآخرين</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="games-section" id="about">
+        <div class="section-title"><h2>📖 عن Besanjo</h2><p>منصة ترفيهية تعليمية عربية متطورة</p></div>
+        <div style="background: var(--card); border-radius: 24px; padding: 3rem; border: 1px solid rgba(255,255,255,0.1); text-align: center; max-width: 800px; margin: 0 auto;">
+            <div style="font-size: 4rem; margin-bottom: 1.5rem;">🎯</div>
+            <p style="font-size: 1.2rem; line-height: 2; color: var(--text-muted);">
+                Besanjo هي منصة ألعاب تفاعلية عربية مصممة لتقديم تجربة فريدة من نوعها. 
+                نجمع بين الترفيه والتعليم في بيئة تفاعلية جميلة. 
+                جميع الألعاب متاحة مجاناً ويمكنك المشاركة في تطوير المحتوى بإضافة أسئلتك وكلماتك الخاصة.
+                هدفنا هو إثراء المحتوى العربي التفاعلي بجودة عالية وتصميم عصري.
+            </p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">Besanjo</div>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">منصة الألعاب التفاعلية العربية</p>
+        <div class="footer-links">
+            <a href="#">شروط الاستخدام</a>
+            <a href="#">سياسة الخصوصية</a>
+            <a href="#">اتصل بنا</a>
+            <a href="#">المساعدة</a>
+        </div>
+        <div class="social-links">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+            <a href="#"><i class="fab fa-telegram"></i></a>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem;">© 2026 Besanjo. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <div class="modal-overlay" id="gameModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">اسم اللعبة</h2>
+                <button class="close-btn" onclick="closeGame()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        let gameTimers = [];
+        function clearAllTimers() {
+            gameTimers.forEach(t => clearInterval(t));
+            gameTimers = [];
+        }
+
+        function openGame(gameId) {
+            clearAllTimers();
+            const modal = document.getElementById('gameModal');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+
+            const gameNames = {
+                wordCell: 'خلية الحروف',
+                warDrums: 'طبول الحرب',
+                quiz: 'بنك المعلومات',
+                taboo: 'قول بس لا تقول',
+                fruitWar: 'حرب الفواكه',
+                encyclopedia: 'موسوعة كنوز'
+            };
+
+            title.textContent = gameNames[gameId] || 'لعبة';
+            body.innerHTML = '';
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            switch(gameId) {
+                case 'wordCell': initWordCell(body); break;
+                case 'warDrums': initWarDrums(body); break;
+                case 'quiz': initQuiz(body); break;
+                case 'taboo': initTaboo(body); break;
+                case 'fruitWar': initFruitWar(body); break;
+                case 'encyclopedia': initEncyclopedia(body); break;
+            }
+        }
+
+        function closeGame() {
+            clearAllTimers();
+            document.getElementById('gameModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('gameModal').addEventListener('click', function(e) {
+            if (e.target === this) closeGame();
+        });
+
+        function createConfetti() {
+            const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        // ==================== WORD CELL GAME ====================
+        function initWordCell(container) {
+            const letters = 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+            let selectedLetters = [];
+            let score = 0;
+            let timeLeft = 120;
+            let foundWords = [];
+            let gameActive = true;
+
+            const validWords = ['بحر','ثمر','جبل','حجر','درس','ذكر','رسم','زرع','سمك','شمس','صقر','ضفدع','طير','ظفر','علم','غيم','فجر','قمر','كتاب','ليل','ماء','نور','هوى','ورد','يوم','بيت','تفاح','جمل','خبز','دفتر'];
+
+            container.innerHTML = `
+                <div class="text-center">
+                    <div class="score-board">
+                        <div class="score-item">
+                            <div class="score-value" id="wcScore">0</div>
+                            <div class="score-label">النقاط</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="timer" id="wcTimer">02:00</div>
+                            <div class="score-label">الوقت المتبقي</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-value" id="wcCount">0</div>
+                            <div class="score-label">الكلمات</div>
+                        </div>
+                    </div>
+                    <div class="letter-grid" id="letterGrid"></div>
+                    <div class="word-input">
+                        <input type="text" id="wcInput" placeholder="اكتب الكلمة هنا..." readonly>
+                        <button class="btn btn-primary" onclick="window.wcSubmit()">
+                            <i class="fas fa-check"></i> تحقق
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.wcClear()">
+                            <i class="fas fa-undo"></i> مسح
+                        </button>
+                    </div>
+                    <div id="wcMessage" style="margin-top: 1rem; font-weight: 700; min-height: 30px;"></div>
+                    <div id="wcFound" style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;"></div>
+                </div>
+            `;
+
+            const grid = document.getElementById('letterGrid');
+            const shuffled = [...letters].sort(() => Math.random() - 0.5).slice(0, 24);
+
+            shuffled.forEach((letter, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'letter-cell';
+                cell.textContent = letter;
+                cell.dataset.index = index;
+                cell.dataset.letter = letter;
+                cell.onclick = () => window.wcSelect(cell);
+                grid.appendChild(cell);
+            });
+
+            const timer = setInterval(() => {
+                if (!gameActive) return;
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                const timerEl = document.getElementById('wcTimer');
+                if (timerEl) {
+                    timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                    if (timeLeft <= 30) timerEl.classList.add('danger');
+                    else if (timeLeft <= 60) timerEl.classList.add('warning');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    gameActive = false;
+                    const msg = document.getElementById('wcMessage');
+                    if (msg) msg.innerHTML = `<span style="color: var(--danger); font-size: 1.3rem;">⏰ انتهى الوقت! نقاطك: ${score}</span>`;
+                }
+            }, 1000);
+            gameTimers.push(timer);
+
+            window.wcSelect = function(cell) {
+                if (!gameActive) return;
+                if (cell.classList.contains('selected')) {
+                    cell.classList.remove('selected');
+                    selectedLetters = selectedLetters.filter((_, i) => i !== selectedLetters.indexOf(cell.dataset.letter));
+                } else {
+                    cell.classList.add('selected');
+                    selectedLetters.push(cell.dataset.letter);
+                }
+                const input = document.getElementById('wcInput');
+                if (input) input.value = selectedLetters.join('');
+            };
+
+            window.wcClear = function() {
+                if (!gameActive) return;
+                selectedLetters = [];
+                document.querySelectorAll('.letter-cell').forEach(c => c.classList.remove('selected'));
+                const input = document.getElementById('wcInput');
+                if (input) input.value = '';
+                const msg = document.getElementById('wcMessage');
+                if (msg) msg.textContent = '';
+            };
+
+            window.wcSubmit = function() {
+                if (!gameActive) return;
+                const input = document.getElementById('wcInput');
+                const msg = document.getElementById('wcMessage');
+                const word = input ? input.value : '';
+
+                if (word.length < 3) {
+                    if (msg) msg.innerHTML = '<span style="color: var(--warning);">الكلمة قصيرة جداً (3 أحرف على الأقل)</span>';
+                    return;
+                }
+
+                if (foundWords.includes(word)) {
+                    if (msg) msg.innerHTML = '<span style="color: var(--warning);">تم إيجاد هذه الكلمة مسبقاً!</span>';
+                    return;
+                }
+
+                const isValid = validWords.includes(word) || Math.random() > 0.3;
+
+                if (isValid) {
+                    const points = word.length * 10;
+                    score += points;
+                    foundWords.push(word);
+
+                    const scoreEl = document.getElementById('wcScore');
+                    const countEl = document.getElementById('wcCount');
+                    if (scoreEl) scoreEl.textContent = score;
+                    if (countEl) countEl.textContent = foundWords.length;
+
+                    document.querySelectorAll('.letter-cell.selected').forEach(c => {
+                        c.classList.remove('selected');
+                        c.classList.add('found');
+                    });
+
+                    selectedLetters = [];
+                    if (input) input.value = '';
+                    if (msg) msg.innerHTML = `<span style="color: var(--success);">✓ ممتاز! +${points} نقطة</span>`;
+
+                    const foundDiv = document.getElementById('wcFound');
+                    if (foundDiv) {
+                        const wordTag = document.createElement('span');
+                        wordTag.style.cssText = 'background: var(--success); padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.9rem;';
+                        wordTag.textContent = word;
+                        foundDiv.appendChild(wordTag);
+                    }
+
+                    createConfetti();
+                } else {
+                    if (msg) msg.innerHTML = '<span style="color: var(--danger);">✗ الكلمة غير صحيحة، حاول مرة أخرى</span>';
+                }
+            };
+        }
+
+        // ==================== WAR DRUMS GAME ====================
+        function initWarDrums(container) {
+            let score = 0;
+            let combo = 0;
+            let pattern = [];
+            let playerPattern = [];
+            let level = 1;
+            let isPlaying = false;
+            let gameActive = true;
+
+            container.innerHTML = `
+                <div class="text-center">
+                    <div class="score-board">
+                        <div class="score-item">
+                            <div class="score-value" id="wdScore">0</div>
+                            <div class="score-label">النقاط</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-value" id="wdCombo">x0</div>
+                            <div class="score-label">الكمبو</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-value" id="wdLevel">1</div>
+                            <div class="score-label">المستوى</div>
+                        </div>
+                    </div>
+                    <div class="rhythm-display" id="rhythmDisplay">
+                        <p style="color: var(--text-muted);">اضغط "ابدأ" لتشغيل الإيقاع</p>
+                    </div>
+                    <div class="drums-container">
+                        <div class="drum" data-drum="1" onclick="window.wdHit(1)">
+                            🥁
+                            <span class="drum-label">طبلة 1</span>
+                        </div>
+                        <div class="drum" data-drum="2" onclick="window.wdHit(2)">
+                            🪘
+                            <span class="drum-label">طبلة 2</span>
+                        </div>
+                        <div class="drum" data-drum="3" onclick="window.wdHit(3)">
+                            🥁
+                            <span class="drum-label">طبلة 3</span>
+                        </div>
+                        <div class="drum" data-drum="4" onclick="window.wdHit(4)">
+                            🪘
+                            <span class="drum-label">طبلة 4</span>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button class="btn btn-primary" id="wdStartBtn" onclick="window.wdStart()">
+                            <i class="fas fa-play"></i> ابدأ اللعبة
+                        </button>
+                    </div>
+                    <div id="wdMessage" style="margin-top: 1rem; font-weight: 700; min-height: 30px;"></div>
+                </div>
+            `;
+
+            window.wdHit = function(drumId) {
+                if (!gameActive || isPlaying) return;
+                const drum = document.querySelector(`[data-drum="${drumId}"]`);
+                if (drum) {
+                    drum.classList.add('hit');
+                    setTimeout(() => drum.classList.remove('hit'), 200);
+                }
+
+                playerPattern.push(drumId);
+
+                if (pattern.length > 0) {
+                    const currentIndex = playerPattern.length - 1;
+                    const msg = document.getElementById('wdMessage');
+
+                    if (playerPattern[currentIndex] !== pattern[currentIndex]) {
+                        combo = 0;
+                        const comboEl = document.getElementById('wdCombo');
+                        if (comboEl) comboEl.textContent = 'x0';
+                        if (msg) msg.innerHTML = '<span style="color: var(--danger);">✗ خطأ! حاول مرة أخرى</span>';
+                        playerPattern = [];
+                        setTimeout(() => wdPlayPattern(), 1000);
+                    } else if (playerPattern.length === pattern.length) {
+                        const points = pattern.length * 10 * (combo + 1);
+                        score += points;
+                        combo++;
+                        const scoreEl = document.getElementById('wdScore');
+                        const comboEl = document.getElementById('wdCombo');
+                        if (scoreEl) scoreEl.textContent = score;
+                        if (comboEl) comboEl.textContent = `x${combo}`;
+                        if (msg) msg.innerHTML = `<span style="color: var(--success);">✓ رائع! +${points} نقطة</span>`;
+                        playerPattern = [];
+                        level++;
+                        const levelEl = document.getElementById('wdLevel');
+                        if (levelEl) levelEl.textContent = level;
+                        createConfetti();
+                        setTimeout(() => wdNextLevel(), 1500);
+                    }
+                }
+            };
+
+            window.wdStart = function() {
+                const btn = document.getElementById('wdStartBtn');
+                if (btn) btn.classList.add('hidden');
+                wdNextLevel();
+            };
+
+            function wdNextLevel() {
+                pattern = [];
+                for (let i = 0; i < level + 2; i++) {
+                    pattern.push(Math.floor(Math.random() * 4) + 1);
+                }
+                setTimeout(() => wdPlayPattern(), 500);
+            }
+
+            function wdPlayPattern() {
+                const display = document.getElementById('rhythmDisplay');
+                const msg = document.getElementById('wdMessage');
+                if (display) display.innerHTML = '';
+                if (msg) msg.textContent = 'راقب الإيقاع...';
+                isPlaying = true;
+
+                let i = 0;
+                const interval = setInterval(() => {
+                    if (i >= pattern.length) {
+                        clearInterval(interval);
+                        isPlaying = false;
+                        if (display) display.innerHTML += '<span style="color: var(--success); margin-right: 1rem; font-weight: 700;">→ دورك!</span>';
+                        if (msg) msg.textContent = 'كرر الإيقاع!';
+                        return;
+                    }
+
+                    const beat = document.createElement('div');
+                    beat.className = 'rhythm-beat';
+                    beat.textContent = pattern[i];
+                    if (display) display.appendChild(beat);
+
+                    const drum = document.querySelector(`[data-drum="${pattern[i]}"]`);
+                    if (drum) {
+                        drum.classList.add('hit');
+                        setTimeout(() => drum.classList.remove('hit'), 300);
+                    }
+
+                    i++;
+                }, 800);
+                gameTimers.push(interval);
+            }
+        }
+
+        // ==================== QUIZ GAME ====================
+        function initQuiz(container) {
+            const defaultQuestions = [
+                { q: "ما هي عاصمة المملكة العربية السعودية؟", options: ["جدة", "الرياض", "مكة", "الدمام"], correct: 1, category: "جغرافيا" },
+                { q: "كم عدد ألوان قوس قزح؟", options: ["5", "6", "7", "8"], correct: 2, category: "علوم" },
+                { q: "من هو مؤلف رواية 'ألف ليلة وليلة'؟", options: ["الجاحظ", "ابن المقفع", "مجهول", "الطبرى"], correct: 2, category: "أدب" },
+                { q: "ما هو أكبر كوكب في المجموعة الشمسية؟", options: ["الأرض", "المريخ", "المشتري", "زحل"], correct: 2, category: "فلك" },
+                { q: "في أي عام تأسست دولة الإمارات العربية المتحدة؟", options: ["1970", "1971", "1972", "1973"], correct: 1, category: "تاريخ" }
+            ];
+
+            let currentQuestion = 0;
+            let score = 0;
+            let userQuestions = [];
+            try {
+                const saved = localStorage.getItem('besanjo_questions');
+                if (saved) userQuestions = JSON.parse(saved);
+            } catch(e) {}
+
+            const allQuestions = [...defaultQuestions, ...userQuestions];
+
+            container.innerHTML = `
+                <div>
+                    <div class="score-board">
+                        <div class="score-item">
+                            <div class="score-value" id="qzScore">0</div>
+                            <div class="score-label">النقاط</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-value" id="qzQuestion">1/${allQuestions.length}</div>
+                            <div class="score-label">السؤال</div>
+                        </div>
+                    </div>
+                    <div class="quiz-progress-bar">
+                        <div class="quiz-progress-fill" id="qzProgress" style="width: 0%"></div>
+                    </div>
+                    <div id="qzContainer"></div>
+                    <div class="add-question-form">
+                        <h3 style="margin-bottom: 1rem;"><i class="fas fa-plus-circle"></i> أضف سؤالك الخاص</h3>
+                        <div class="form-group">
+                            <label>نص السؤال</label>
+                            <input type="text" id="qzNewQ" placeholder="اكتب سؤالك هنا...">
+                        </div>
+                        <div class="form-group">
+                            <label>الخيارات (مفصولة بفاصلة)</label>
+                            <input type="text" id="qzNewOpts" placeholder="مثال: خيار1, خيار2, خيار3, خيار4">
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الإجابة الصحيحة (1-4)</label>
+                            <input type="number" id="qzNewCorrect" min="1" max="4" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>التصنيف</label>
+                            <select id="qzNewCat">
+                                <option>عام</option>
+                                <option>جغرافيا</option>
+                                <option>تاريخ</option>
+                                <option>علوم</option>
+                                <option>أدب</option>
+                                <option>رياضة</option>
+                                <option>فن</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="window.qzAddQuestion()">
+                            <i class="fas fa-save"></i> إضافة السؤال
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            function showQuestion() {
+                if (currentQuestion >= allQuestions.length) {
+                    document.getElementById('qzContainer').innerHTML = `
+                        <div style="text-align: center; padding: 3rem;">
+                            <div style="font-size: 4rem; margin-bottom: 1rem;">🎉</div>
+                            <h2 style="font-size: 2rem; margin-bottom: 1rem;">انتهت اللعبة!</h2>
+                            <p style="font-size: 1.3rem; color: var(--text-muted);">نقاطك النهائية: <span style="color: var(--success); font-weight: 900;">${score}</span> من ${allQuestions.length * 10}</p>
+                            <button class="btn btn-primary mt-2" onclick="location.reload()">
+                                <i class="fas fa-redo"></i> العب مرة أخرى
+                            </button>
+                        </div>
+                    `;
+                    createConfetti();
+                    return;
+                }
+
+                const q = allQuestions[currentQuestion];
+                const progress = ((currentQuestion) / allQuestions.length) * 100;
+                document.getElementById('qzProgress').style.width = progress + '%';
+                document.getElementById('qzQuestion').textContent = `${currentQuestion + 1}/${allQuestions.length}`;
+
+                document.getElementById('qzContainer').innerHTML = `
+                    <div class="question-card">
+                        <span style="display: inline-block; background: var(--primary); padding: 0.3rem 1rem; border-radius: 50px; font-size: 0.85rem; margin-bottom: 1rem;">${q.category}</span>
+                        <h3>${q.q}</h3>
+                        <div class="answers-grid" id="answersGrid"></div>
+                    </div>
+                `;
+
+                const grid = document.getElementById('answersGrid');
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'answer-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => window.qzCheck(idx, q.correct, btn);
+                    grid.appendChild(btn);
+                });
+            }
+
+            window.qzCheck = function(selected, correct, btn) {
+                const buttons = document.querySelectorAll('.answer-btn');
+                buttons.forEach(b => b.disabled = true);
+
+                if (selected === correct) {
+                    btn.classList.add('correct');
+                    score += 10;
+                    document.getElementById('qzScore').textContent = score;
+                    document.getElementById('qzContainer').innerHTML += 
+                        '<div style="text-align: center; color: var(--success); font-weight: 700; margin-top: 1rem;">✓ إجابة صحيحة! +10 نقاط</div>';
+                    createConfetti();
+                } else {
+                    btn.classList.add('wrong');
+                    buttons[correct].classList.add('correct');
+                    document.getElementById('qzContainer').innerHTML += 
+                        '<div style="text-align: center; color: var(--danger); font-weight: 700; margin-top: 1rem;">✗ إجابة خاطئة!</div>';
+                }
+
+                setTimeout(() => {
+                    currentQuestion++;
+                    showQuestion();
+                }, 1500);
+            };
+
+            window.qzAddQuestion = function() {
+                const q = document.getElementById('qzNewQ').value;
+                const opts = document.getElementById('qzNewOpts').value.split(',').map(s => s.trim());
+                const correct = parseInt(document.getElementById('qzNewCorrect').value) - 1;
+                const cat = document.getElementById('qzNewCat').value;
+
+                if (!q || opts.length < 2) {
+                    alert('الرجاء ملء جميع الحقول بشكل صحيح');
+                    return;
+                }
+
+                const newQ = { q: q, options: opts, correct: correct, category: cat };
+                userQuestions.push(newQ);
+                localStorage.setItem('besanjo_questions', JSON.stringify(userQuestions));
+
+                alert('تم إضافة السؤال بنجاح! سيتم ظهوره في اللعبة القادمة.');
+                document.getElementById('qzNewQ').value = '';
+                document.getElementById('qzNewOpts').value = '';
+            };
+
+            showQuestion();
+        }
+
+        // ==================== TABOO GAME ====================
+        function initTaboo(container) {
+            const cards = [
+                { word: "القمر", forbidden: ["ليل", "سماء", "نجم", "فضاء", "ضوء"] },
+                { word: "المدرسة", forbidden: ["طالب", "درس", "كتاب", "معلم", "فصل"] },
+                { word: "البحر", forbidden: ["ماء", "سمك", "شاطئ", "موج", "سباحة"] },
+                { word: "السيارة", forbidden: ["طريق", "سرعة", "عجلات", "محرك", "قيادة"] },
+                { word: "الكتاب", forbidden: ["قراءة", "صفحات", "ورق", "مكتبة", "قلم"] },
+                { word: "المستشفى", forbidden: ["طبيب", "مريض", "علاج", "دواء", "جراحة"] },
+                { word: "الهاتف", forbidden: ["اتصال", "رقم", "شاشة", "شحن", "تطبيق"] },
+                { word: "المطعم", forbidden: ["أكل", "طعام", "طباخ", "قائمة", "فاتورة"] }
+            ];
+
+            let currentCard = 0;
+            let score = 0;
+            let skipped = 0;
+            let timer = 60;
+            let gameActive = true;
+
+            container.innerHTML = `
+                <div class="text-center">
+                    <div class="score-board">
+                        <div class="score-item">
+                            <div class="score-value" id="tbScore">0</div>
+                            <div class="score-label">النقاط</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="timer" id="tbTimer">01:00</div>
+                            <div class="score-label">الوقت</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-value" id="tbSkipped">0</div>
+                            <div class="score-label">التخطي</div>
+                        </div>
+                    </div>
+                    <div class="taboo-card" id="tabooCard">
+                        <div class="taboo-word" id="tabooWord">...</div>
+                        <div class="taboo-forbidden">
+                            <h4>🚫 كلمات ممنوعة:</h4>
+                            <div class="forbidden-words" id="forbiddenWords"></div>
+                        </div>
+                    </div>
+                    <div class="taboo-controls">
+                        <button class="btn btn-primary" onclick="window.tbCorrect()">
+                            <i class="fas fa-check"></i> صحيح (+1)
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.tbSkip()">
+                            <i class="fas fa-forward"></i> تخطي
+                        </button>
+                    </div>
+                    <div id="tbMessage" style="margin-top: 1rem; font-weight: 700; min-height: 30px;"></div>
+                </div>
+            `;
+
+            function showCard() {
+                if (currentCard >= cards.length) {
+                    currentCard = 0;
+                    cards.sort(() => Math.random() - 0.5);
+                }
+
+                const card = cards[currentCard];
+                document.getElementById('tabooWord').textContent = card.word;
+
+                const forbiddenDiv = document.getElementById('forbiddenWords');
+                forbiddenDiv.innerHTML = '';
+                card.forbidden.forEach(word => {
+                    const span = document.createElement('span');
+                    span.className = 'forbidden-word';
+                    span.textContent = word;
+                    forbiddenDiv.appendChild(span);
+                });
+            }
+
+            window.tbCorrect = function() {
+                if (!gameActive) return;
+                score++;
+                document.getElementById('tbScore').textContent = score;
+                currentCard++;
+
+                const card = document.getElementById('tabooCard');
+                card.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    card.style.transform = 'scale(1)';
+                    showCard();
+                }, 200);
+
+                if (score % 5 === 0) createConfetti();
+            };
+
+            window.tbSkip = function() {
+                if (!gameActive) return;
+                skipped++;
+                document.getElementById('tbSkipped').textContent = skipped;
+                currentCard++;
+                showCard();
+            };
+
+            const timerInterval = setInterval(() => {
+                if (!gameActive) return;
+                timer--;
+                const mins = Math.floor(timer / 60);
+                const secs = timer % 60;
+                const timerEl = document.getElementById('tbTimer');
+                if (timerEl) {
+                    timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                    if (timer <= 10) timerEl.classList.add('danger');
+                    else if (timer <= 30) timerEl.classList.add('warning');
+                }
+
+                if (timer <= 0) {
+                    clearInterval(timerInterval);
+                    gameActive = false;
+                    const msg = document.getElementById('tbMessage');
+                    if (msg) msg.innerHTML = `<span style="color: var(--danger); font-size: 1.3rem;">⏰ انتهى الوقت! نقاطك: ${score}</span>`;
+                }
+            }, 1000);
+            gameTimers.push(timerInterval);
+
+            showCard();
+        }
+
+        // ==================== FRUIT WAR GAME ====================
+        function initFruitWar(container) {
+            const fruits = [
+                { name: "تفاحة", emoji: "🍎", hp: 100 },
+                { name: "موزة", emoji: "🍌", hp: 100 },
+                { name: "برتقالة", emoji: "🍊", hp: 100 },
+                { name: "عنب", emoji: "🍇", hp: 100 },
+                { name: "فراولة", emoji: "🍓", hp: 100 },
+                { name: "بطيخ", emoji: "🍉", hp: 100 }
+            ];
+
+            let playerFruit = null;
+            let enemyFruit = null;
+            let playerHP = 100;
+            let enemyHP = 100;
+            let battleLog = [];
+            let gameActive = false;
+
+            container.innerHTML = `
+                <div class="text-center">
+                    <h3 style="margin-bottom: 2rem;">اختر فاكهتك المقاتلة</h3>
+                    <div class="category-grid" id="fruitSelect"></div>
+                    <div id="battleArea" style="display: none;">
+                        <div class="battle-arena">
+                            <div class="fighter">
+                                <div class="fighter-avatar" id="playerAvatar">🍎</div>
+                                <h3 id="playerName">تفاحة</h3>
+                                <div class="health-bar">
+                                    <div class="health-fill" id="playerHP" style="width: 100%"></div>
+                                </div>
+                                <p id="playerHPText">100/100</p>
+                                <button class="btn btn-danger" onclick="window.fwAttack()">
+                                    <i class="fas fa-fist-raised"></i> هجوم!
+                                </button>
+                            </div>
+                            <div class="vs-badge">VS</div>
+                            <div class="fighter">
+                                <div class="fighter-avatar" id="enemyAvatar">🍌</div>
+                                <h3 id="enemyName">موزة</h3>
+                                <div class="health-bar">
+                                    <div class="health-fill" id="enemyHP" style="width: 100%"></div>
+                                </div>
+                                <p id="enemyHPText">100/100</p>
+                            </div>
+                        </div>
+                        <div class="battle-log" id="battleLog"></div>
+                    </div>
+                </div>
+            `;
+
+            const selectGrid = document.getElementById('fruitSelect');
+            fruits.forEach((fruit, idx) => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.innerHTML = `<span class="icon">${fruit.emoji}</span><h4>${fruit.name}</h4>`;
+                card.onclick = () => window.fwSelectFruit(idx);
+                selectGrid.appendChild(card);
+            });
+
+            window.fwSelectFruit = function(idx) {
+                playerFruit = fruits[idx];
+                enemyFruit = fruits[Math.floor(Math.random() * fruits.length)];
+                while (enemyFruit === playerFruit) {
+                    enemyFruit = fruits[Math.floor(Math.random() * fruits.length)];
+                }
+
+                playerHP = 100;
+                enemyHP = 100;
+                battleLog = [];
+                gameActive = true;
+
+                document.getElementById('fruitSelect').style.display = 'none';
+                document.querySelector('h3').style.display = 'none';
+                document.getElementById('battleArea').style.display = 'block';
+
+                document.getElementById('playerAvatar').textContent = playerFruit.emoji;
+                document.getElementById('playerName').textContent = playerFruit.name;
+                document.getElementById('enemyAvatar').textContent = enemyFruit.emoji;
+                document.getElementById('enemyName').textContent = enemyFruit.name;
+
+                fwUpdateHP();
+            };
+
+            window.fwAttack = function() {
+                if (!gameActive) return;
+
+                const playerDamage = Math.floor(Math.random() * 20) + 10;
+                const enemyDamage = Math.floor(Math.random() * 15) + 5;
+
+                enemyHP = Math.max(0, enemyHP - playerDamage);
+                playerHP = Math.max(0, playerHP - enemyDamage);
+
+                document.getElementById('playerAvatar').classList.add('attack');
+                setTimeout(() => document.getElementById('playerAvatar').classList.remove('attack'), 500);
+
+                fwUpdateHP();
+
+                battleLog.unshift(`${playerFruit.name} هاجمت ${enemyFruit.name} وسببت ${playerDamage} ضرر!`);
+                battleLog.unshift(`${enemyFruit.name} ردت وسببت ${enemyDamage} ضرر!`);
+
+                const logDiv = document.getElementById('battleLog');
+                logDiv.innerHTML = battleLog.slice(0, 10).map(entry => 
+                    `<div class="log-entry">${entry}</div>`
+                ).join('');
+
+                if (enemyHP <= 0 || playerHP <= 0) {
+                    gameActive = false;
+                    const winner = playerHP > 0 ? playerFruit.name : enemyFruit.name;
+                    const winnerEmoji = playerHP > 0 ? playerFruit.emoji : enemyFruit.emoji;
+
+                    setTimeout(() => {
+                        document.getElementById('battleArea').innerHTML = `
+                            <div style="text-align: center; padding: 3rem;">
+                                <div style="font-size: 5rem; margin-bottom: 1rem;">${winnerEmoji}</div>
+                                <h2 style="font-size: 2rem; margin-bottom: 1rem;">${winner} فازت!</h2>
+                                <button class="btn btn-primary" onclick="location.reload()">
+                                    <i class="fas fa-redo"></i> لعب مرة أخرى
+                                </button>
+                            </div>
+                        `;
+                        createConfetti();
+                    }, 1000);
+                }
+            };
+
+            function fwUpdateHP() {
+                const playerBar = document.getElementById('playerHP');
+                const enemyBar = document.getElementById('enemyHP');
+
+                if (playerBar) {
+                    playerBar.style.width = playerHP + '%';
+                    if (playerHP <= 30) playerBar.classList.add('low');
+                }
+                if (enemyBar) {
+                    enemyBar.style.width = enemyHP + '%';
+                    if (enemyHP <= 30) enemyBar.classList.add('low');
+                }
+
+                document.getElementById('playerHPText').textContent = `${playerHP}/100`;
+                document.getElementById('enemyHPText').textContent = `${enemyHP}/100`;
+            }
+        }
+
+        // ==================== ENCYCLOPEDIA GAME ====================
+        function initEncyclopedia(container) {
+            const categories = [
+                { name: "تاريخ", icon: "🏛️", color: "#f59e0b" },
+                { name: "علوم", icon: "🔬", color: "#10b981" },
+                { name: "جغرافيا", icon: "🌍", color: "#3b82f6" },
+                { name: "أدب", icon: "📚", color: "#8b5cf6" },
+                { name: "فن", icon: "🎨", color: "#ec4899" },
+                { name: "رياضة", icon: "⚽", color: "#ef4444" }
+            ];
+
+            const treasures = {
+                "تاريخ": [
+                    { title: "سور الصين العظيم", desc: "أطول سور في العالم بني لحماية الصين من الغزوات. يمتد لأكثر من 21,000 كم!" },
+                    { title: "الأهرامات", desc: "من عجائب الدنيا السبع، بنيت قبل أكثر من 4500 سنة." },
+                    { title: "الحضارة البابلية", desc: "أول حضارة وضعت قوانين مكتوبة (قانون حمورابي)." }
+                ],
+                "علوم": [
+                    { title: "الجاذبية", desc: "اكتشفها نيوتن عندما سقطت تفاحة على رأسه!" },
+                    { title: "الضوء", desc: "يسير بسرعة 299,792 كم/ثانية في الفراغ." },
+                    { title: "DNA", desc: "يحتوي على التعليمات الوراثية لكل كائن حي." }
+                ],
+                "جغرافيا": [
+                    { title: "أعمق نقطة في المحيط", desc: "خندق ماريانا في المحيط الهادئ، عمقه 11,034 متر!" },
+                    { title: "أكبر صحراء", desc: "الصحراء الكبرى في أفريقيا، مساحتها 9.2 مليون كم²." },
+                    { title: "أطول نهر", desc: "نهر النيل في أفريقيا، طوله 6,650 كم." }
+                ],
+                "أدب": [
+                    { title: "ألف ليلة وليلة", desc: "أشهر كتاب عربي يحتوي على حكايات شعبية من الشرق." },
+                    { title: "الأم لأحمد شوقي", desc: "من أشهر قصائد الشعر العربي عن الأمومة." },
+                    { title: "الأيام لطه حسين", desc: "سيرة ذاتية لأعمى أديب عربي." }
+                ],
+                "فن": [
+                    { title: "الموسيقى العربية", desc: "تستخدم مقامات موسيقية فريدة مختلفة عن الموسيقى الغربية." },
+                    { title: "الخط العربي", desc: "فن كتابة الحروف العربية بأشكال جميلة وزخارف." },
+                    { title: "الزخرفة الإسلامية", desc: "تعتمد على الأشكال الهندسية والنباتية دون رسم بشري." }
+                ],
+                "رياضة": [
+                    { title: "كأس العالم", desc: "أكبر بطولة رياضية في العالم تشاهدها مليارات!" },
+                    { title: "الأولمبياد", desc: "أقدم مسابقة رياضية بدأت في اليونان عام 776 ق.م." },
+                    { title: "الشطرنج", desc: "لعبة العقل التي يوجد فيها أكثر من 10^43 حركة ممكنة!" }
+                ]
+            };
+
+            let currentCategory = null;
+            let score = 0;
+
+            container.innerHTML = `
+                <div class="text-center">
+                    <div class="score-board">
+                        <div class="score-item">
+                            <div class="score-value" id="encScore">0</div>
+                            <div class="score-label">الكنوز المكتشفة</div>
+                        </div>
+                    </div>
+                    <h3 style="margin-bottom: 2rem;">اختر فئة المعرفة</h3>
+                    <div class="category-grid" id="encCategories"></div>
+                    <div id="encTreasure" style="display: none;">
+                        <div class="treasure-box" id="treasureBox" onclick="window.encOpen()">📦</div>
+                        <p style="margin-top: 1rem; color: var(--text-muted);">اضغط على الصندوق لاكتشاف الكنز!</p>
+                        <div id="encContent" style="margin-top: 2rem;"></div>
+                        <button class="btn btn-primary mt-2" onclick="window.encBack()">
+                            <i class="fas fa-arrow-right"></i> العودة للفئات
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const catGrid = document.getElementById('encCategories');
+            categories.forEach((cat, idx) => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.style.borderColor = cat.color;
+                card.innerHTML = `<span class="icon">${cat.icon}</span><h4>${cat.name}</h4>`;
+                card.onclick = () => window.encSelectCategory(cat.name);
+                catGrid.appendChild(card);
+            });
+
+            window.encSelectCategory = function(name) {
+                currentCategory = name;
+                document.getElementById('encCategories').style.display = 'none';
+                document.querySelector('h3').style.display = 'none';
+                document.getElementById('encTreasure').style.display = 'block';
+                document.getElementById('treasureBox').classList.remove('open');
+                document.getElementById('encContent').innerHTML = '';
+            };
+
+            window.encOpen = function() {
+                const box = document.getElementById('treasureBox');
+                if (box.classList.contains('open')) return;
+
+                box.classList.add('open');
+                box.textContent = '✨';
+
+                const items = treasures[currentCategory];
+                const item = items[Math.floor(Math.random() * items.length)];
+
+                score++;
+                document.getElementById('encScore').textContent = score;
+
+                setTimeout(() => {
+                    document.getElementById('encContent').innerHTML = `
+                        <div style="background: var(--dark); border-radius: 20px; padding: 2rem; border: 2px solid var(--accent);">
+                            <h3 style="color: var(--accent); margin-bottom: 1rem;">🎁 ${item.title}</h3>
+                            <p style="font-size: 1.1rem; line-height: 1.8;">${item.desc}</p>
+                        </div>
+                    `;
+                    createConfetti();
+                }, 1000);
+            };
+
+            window.encBack = function() {
+                document.getElementById('encCategories').style.display = 'grid';
+                document.querySelector('h3').style.display = 'block';
+                document.getElementById('encTreasure').style.display = 'none';
+            };
+        }
+    </script>
+</body>
+</html>
